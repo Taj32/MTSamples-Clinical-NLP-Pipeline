@@ -1,6 +1,11 @@
 import torch
 import numpy as np
-import shap
+try:
+    import shap
+    SHAP_AVAILABLE = True
+except (ImportError, AttributeError):
+    SHAP_AVAILABLE = False
+    
 from transformers import AutoTokenizer
 from loguru import logger
 from src.model.clinicalbert_trainer import ChunkPoolClinicalBERT, collate_fn
@@ -144,6 +149,20 @@ def get_shap_explanation(
       - predicted_label: str
       - top_tokens: list of (token, shap_value) for predicted class, sorted by importance
     """
+    if not SHAP_AVAILABLE:
+        logger.warning("SHAP not available in this environment — returning prediction only.")
+        prediction = predict_single(text, model, tokenizer, id2label, stage)
+        return {
+            "predicted_label": prediction["predicted_label"],
+            "confidence": prediction["confidence"],
+            "tokens": [],
+            "shap_values": [],
+            "top_tokens": [],
+            "all_scores": prediction["all_scores"],
+            "token_count": prediction["token_count"],
+            "over_512_warning": prediction["over_512_warning"],
+            "shap_unavailable": True,
+        }
     logger.info("Computing SHAP explanation (this may take 30-60 seconds)...")
 
     # Get prediction first

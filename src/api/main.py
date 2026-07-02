@@ -6,6 +6,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, field_validator
 from loguru import logger
 from src.api.inference import get_models, run_stage1, run_stage2, run_ner_pipeline
+from src.explainability.shap_explainer import get_shap_explanation
 
 # ── Request / Response models ─────────────────────────────────────────────────
 
@@ -30,8 +31,8 @@ class DoctypeResponse(BaseModel):
     all_scores: dict
     token_count: int
     over_512_warning: bool
-    warning_message: str | None
     n_chunks_used: int
+    warning_message: str | None    # added this
     processing_time_ms: float
 
 
@@ -64,9 +65,8 @@ class FullResponse(BaseModel):
     shap_html: str | None
     token_count: int
     over_512_warning: bool
-    warning_message: str | None
+    warning_message: str | None    # added this
     processing_time_ms: float
-
 
 # ── App setup ─────────────────────────────────────────────────────────────────
 
@@ -121,21 +121,17 @@ def metrics():
 
 @app.post("/predict/doctype", response_model=DoctypeResponse)
 def predict_doctype(request: ReportRequest):
-    """
-    Stage 1 only — classify the document type of a clinical report.
-    Returns one of: consultation, discharge_summary, procedure_note,
-    progress_note, specialty_report.
-    """
     t0 = time.time()
     try:
         models = get_models()
         result = run_stage1(request.text, models)
         result["processing_time_ms"] = round((time.time() - t0) * 1000, 1)
+        if "warning_message" not in result:
+            result["warning_message"] = None
         return result
     except Exception as e:
         logger.error(f"/predict/doctype error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
-
 
 @app.post("/predict/specialty", response_model=SpecialtyResponse)
 def predict_specialty(request: ReportRequest):
@@ -177,6 +173,7 @@ def predict_specialty(request: ReportRequest):
             shap_html=shap_html,
             token_count=s1_result["token_count"],
             over_512_warning=s1_result["over_512_warning"],
+            warning_message=s1_result.get("warning_message"),
             processing_time_ms=round((time.time() - t0) * 1000, 1),
         )
     except Exception as e:
@@ -197,6 +194,7 @@ def predict_full(request: ReportRequest):
         s1_label  = s1_result["predicted_label"]
         routed    = s1_label == "specialty_report"
         ner_result = run_ner_pipeline(request.text, models)
+
 
         s2_label = s2_conf = top_tokens = shap_html = None
 
@@ -221,6 +219,7 @@ def predict_full(request: ReportRequest):
             entities=ner_result["entities"],
             icd10_codes=ner_result["icd10_codes"],
             entity_count=ner_result["entity_count"],
+            warning_message=s1_result.get("warning_message"),
             top_shap_tokens=top_tokens,
             shap_html=shap_html,
             token_count=s1_result["token_count"],
