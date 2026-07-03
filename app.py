@@ -103,7 +103,7 @@ st.markdown("---")
 with st.sidebar:
     st.header("About")
     st.markdown("""
-    **Project 2** of the Healthcare AI Playbook  
+    **Project 2** of the Healthcar AI Summer Portfolio
     *Tajvir S. Chahal | Summer 2026*
 
     **Models:**
