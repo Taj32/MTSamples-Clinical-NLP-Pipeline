@@ -196,7 +196,6 @@ def predict_full(request: ReportRequest):
         s1_label  = s1_result["predicted_label"]
         s1_conf   = s1_result["confidence"]
         routed    = (s1_label == "specialty_report") or (s1_conf < ROUTING_THRESHOLD)
-        routed    = s1_label == "specialty_report"
         ner_result = run_ner_pipeline(request.text, models)
 
 

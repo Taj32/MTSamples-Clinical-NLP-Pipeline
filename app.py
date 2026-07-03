@@ -165,9 +165,9 @@ with col2:
                     t0 = time.time()
                     s1_result  = run_stage1(report_text, models)
                     ner_result = run_ner_pipeline(report_text, models)
-                    s1_label   = s1_result["predicted_label"]
-                    s1_conf   = s1_result["confidence"]
-                    routed     = s1_label == "specialty_report"
+                    s1_label = s1_result["predicted_label"]
+                    s1_conf  = s1_result["confidence"]
+                    routed   = (s1_label == "specialty_report") or (s1_conf < ROUTING_THRESHOLD)
 
                     s2_result = None
                     if routed:
