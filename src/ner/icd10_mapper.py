@@ -91,6 +91,13 @@ ICD10_LOOKUP = {
     "eczema": ("L30.9", "Dermatitis, unspecified"),
     "psoriasis": ("L40.9", "Psoriasis, unspecified"),
     "cellulitis": ("L03.90", "Cellulitis, unspecified"),
+    
+    "major depressive disorder": ("F32.9", "Major depressive disorder, unspecified"),
+    "depressive disorder":       ("F32.9", "Major depressive disorder, unspecified"),
+    "insomnia":                  ("G47.00", "Insomnia, unspecified"),
+    "anhedonia":                 ("R45.84", "Anhedonia"),
+    "sertraline":                ("Z79.899", "Other long-term drug therapy"),
+    "mirtazapine":               ("Z79.899", "Other long-term drug therapy"),
 }
 
 
