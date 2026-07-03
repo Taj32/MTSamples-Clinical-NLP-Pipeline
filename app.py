@@ -194,7 +194,13 @@ with col2:
                 )
 
                 if routed:
-                    st.success("✅ Routed to Stage 2 — specialty_report detected")
+                    if s1_label == "specialty_report":
+                        st.success("✅ Routed to Stage 2 — specialty_report detected")
+                    elif s1_conf < ROUTING_THRESHOLD:
+                        st.warning(
+                            f"⚠️ Stage 1 low confidence ({s1_conf:.1%}) — "
+                            f"routing to Stage 2 via confidence threshold"
+                        )
                 else:
                     if s1_conf < ROUTING_THRESHOLD and s1_label != "specialty_report":
                         st.warning(
