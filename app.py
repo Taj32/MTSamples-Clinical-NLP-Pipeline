@@ -14,7 +14,7 @@ st.set_page_config(
 )
 
 # ── Model download on first run ───────────────────────────────────────────────
-HF_USERNAME  = "your-hf-username"   # replace with your HF username
+HF_USERNAME  = "Hipps"   # replace with your HF username
 STAGE1_REPO  = f"{HF_USERNAME}/clinical-nlp-mtsamples-stage1"
 STAGE2_REPO  = f"{HF_USERNAME}/clinical-nlp-mtsamples-stage2"
 MODELS_DIR   = Path("models")
