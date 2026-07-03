@@ -21,7 +21,7 @@ DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 STAGE1_CHECKPOINT = "models/stage1_clinicalbert_BEST_20260630_124540.pt"
 STAGE2_CHECKPOINT = "models/stage2_clinicalbert_BEST_oldest.pt"
 
-ROUTING_THRESHOLD = 0.70
+ROUTING_THRESHOLD = 0.65
 
 @lru_cache(maxsize=1)
 def get_models():
