@@ -1,4 +1,5 @@
-#torch==2.11.0
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.11.0+cpu
 spacy==3.7.5
 medspacy==1.3.1
 pysbd
