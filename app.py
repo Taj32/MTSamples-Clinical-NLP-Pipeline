@@ -5,6 +5,8 @@ import torch
 import streamlit as st
 from pathlib import Path
 
+from src.api.inference import ROUTING_THRESHOLD
+
 # ── Page config ───────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="Clinical NLP Pipeline",
@@ -166,6 +168,7 @@ with col2:
                     s1_result  = run_stage1(report_text, models)
                     ner_result = run_ner_pipeline(report_text, models)
                     s1_label   = s1_result["predicted_label"]
+                    s1_conf   = s1_result["confidence"]
                     routed     = s1_label == "specialty_report"
 
                     s2_result = None
@@ -195,7 +198,13 @@ with col2:
                 if routed:
                     st.success("✅ Routed to Stage 2 — specialty_report detected")
                 else:
-                    st.info(f"ℹ️ Stopped at Stage 1 — document type: **{s1_label}**")
+                    if s1_conf < ROUTING_THRESHOLD and s1_label != "specialty_report":
+                        st.warning(
+                            f"⚠️ Stage 1 low confidence ({s1_conf:.1%}) — "
+                            f"routing to Stage 2 anyway (predicted: {s1_label})"
+                        )
+                    else:
+                        st.info(f"ℹ️ Stopped at Stage 1 — document type: **{s1_label}**")
 
                 if s1_result.get("warning_message"):
                     st.warning(s1_result["warning_message"])

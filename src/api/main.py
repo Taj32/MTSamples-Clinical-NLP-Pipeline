@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, field_validator
 from loguru import logger
-from src.api.inference import get_models, run_stage1, run_stage2, run_ner_pipeline
+from src.api.inference import ROUTING_THRESHOLD, get_models, run_stage1, run_stage2, run_ner_pipeline
 from src.explainability.shap_explainer import get_shap_explanation
 
 # ── Request / Response models ─────────────────────────────────────────────────
@@ -146,7 +146,9 @@ def predict_specialty(request: ReportRequest):
         models  = get_models()
         s1_result = run_stage1(request.text, models)
         s1_label  = s1_result["predicted_label"]
-        routed    = s1_label == "specialty_report"
+        s1_conf   = s1_result["confidence"]
+        routed    = (s1_label == "specialty_report") or (s1_conf < ROUTING_THRESHOLD)
+
 
         s2_label = s2_conf = s2_scores = top_tokens = shap_html = None
 
@@ -192,6 +194,8 @@ def predict_full(request: ReportRequest):
         models    = get_models()
         s1_result = run_stage1(request.text, models)
         s1_label  = s1_result["predicted_label"]
+        s1_conf   = s1_result["confidence"]
+        routed    = (s1_label == "specialty_report") or (s1_conf < ROUTING_THRESHOLD)
         routed    = s1_label == "specialty_report"
         ner_result = run_ner_pipeline(request.text, models)
 
