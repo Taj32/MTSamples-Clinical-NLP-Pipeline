@@ -68,10 +68,8 @@ def load_all_models():
 
 # ── Sample reports ────────────────────────────────────────────────────────────
 SAMPLES = {
-    "Cardiovascular (specialty report)": """SUBJECTIVE: This 58-year-old male presents with chest pain and shortness of breath for 3 days. History of congestive heart failure and hypertension. Current medications include furosemide and lisinopril.
-OBJECTIVE: BP 158/94, HR 102, RR 20. Lungs with bilateral crackles. EKG shows left bundle branch block.
-ASSESSMENT: Acute decompensated heart failure.
-PLAN: Admit for IV diuresis, cardiology consult, echocardiogram ordered.""",
+    "Cardiovascular (specialty report)": """Patient is a 58-year-old male with a 3-day history of chest pain and shortness of breath. Past medical history significant for congestive heart failure and hypertension. Current medications include furosemide 40mg daily and lisinopril 10mg daily. On examination, blood pressure 158/94, heart rate 102, bilateral pulmonary crackles noted. EKG demonstrates left bundle branch block. Echocardiogram ordered. Impression: Acute decompensated heart failure. Cardiology consultation requested, patient admitted for IV diuresis.""",
+
 
     "Orthopedic (specialty report)": """Patient is a 45-year-old female with right knee pain for 6 months. History of osteoarthritis. MRI shows medial meniscus tear and chondromalacia patella.
 PHYSICAL EXAMINATION: Right knee swelling with restricted range of motion. McMurray test positive.
