@@ -118,7 +118,7 @@ def run_tfidf_baseline(
         val_macro_f1 = f1_score(y_val, val_preds, average="macro")
         val_accuracy = accuracy_score(y_val, val_preds)
 
-        print(f"\n=== VALIDATION RESULTS ===")
+        print("\n=== VALIDATION RESULTS ===")
         print(f"  Macro F1:  {val_macro_f1:.4f}")
         print(f"  Accuracy:  {val_accuracy:.4f}")
         print(f"\n{classification_report(y_val, val_preds, target_names=labels)}")
@@ -141,7 +141,7 @@ def run_tfidf_baseline(
         test_macro_f1 = f1_score(y_test, test_preds, average="macro")
         test_accuracy = accuracy_score(y_test, test_preds)
 
-        print(f"\n=== TEST RESULTS ===")
+        print("\n=== TEST RESULTS ===")
         print(f"  Macro F1:  {test_macro_f1:.4f}")
         print(f"  Accuracy:  {test_accuracy:.4f}")
 
@@ -170,7 +170,7 @@ def run_tfidf_baseline(
             json.dump(report, f, indent=2)
         mlflow.log_artifact(report_path)
 
-        print(f"\nMLflow run logged.")
+        print("\nMLflow run logged.")
 
     return {
         "val_macro_f1": val_macro_f1,

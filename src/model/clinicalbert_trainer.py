@@ -4,7 +4,7 @@ import pandas as pd
 import mlflow
 import json
 from pathlib import Path
-from torch import device, nn
+from torch import nn
 from torch.utils.data import Dataset, DataLoader
 from transformers import (
     AutoTokenizer,
@@ -171,7 +171,6 @@ def collate_fn(batch):
 
 # ── Model ─────────────────────────────────────────────────────────────────────
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 
 class FocalLoss(nn.Module):
@@ -261,8 +260,8 @@ class ChunkPoolClinicalBERT(nn.Module):
 def build_label_encoder(labels: pd.Series) -> tuple[dict, dict]:
     """Returns (label2id, id2label) dicts."""
     unique = sorted(labels.unique())
-    label2id = {l: i for i, l in enumerate(unique)}
-    id2label = {i: l for l, i in label2id.items()}
+    label2id = {lbl: i for i, lbl in enumerate(unique)}
+    id2label = {i: lbl for lbl, i in label2id.items()}
     return label2id, id2label
 
 
@@ -367,7 +366,7 @@ def train_clinicalbert(
 
     def make_dataset(df):
         texts  = df["transcription"].tolist()
-        labels = [label2id[l] for l in df[label_col]]
+        labels = [label2id[lbl] for lbl in df[label_col]]
         return ClinicalNotesDataset(texts, labels, tokenizer)
 
     logger.info("Building datasets...")
@@ -494,9 +493,9 @@ def train_clinicalbert(
             )
 
             mlflow.log_metrics({
-                f"train_loss":  avg_loss,
-                f"val_macro_f1": val_f1,
-                f"val_accuracy": val_acc,
+                "train_loss":  avg_loss,
+                "val_macro_f1": val_f1,
+                "val_accuracy": val_acc,
             }, step=epoch)
 
             # Save best model checkpoint

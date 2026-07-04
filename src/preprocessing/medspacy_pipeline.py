@@ -108,10 +108,10 @@ def parse_sections(text: str) -> dict:
     import re
     sections = {}
     # Build pattern that matches any section header
-    pattern = "|".join(
-        rf"(?P<{re.sub('[^a-z0-9]', '_', s)}>{re.escape(s)}[\s]*:)"
-        for s in SECTION_PATTERNS
-    )
+    # pattern = "|".join(
+    #    rf"(?P<{re.sub('[^a-z0-9]', '_', s)}>{re.escape(s)}[\s]*:)"
+    #    for s in SECTION_PATTERNS
+    #)
     splits = re.split(
         r'(' + '|'.join(rf'{re.escape(s)}\s*:' for s in SECTION_PATTERNS) + r')',
         text,

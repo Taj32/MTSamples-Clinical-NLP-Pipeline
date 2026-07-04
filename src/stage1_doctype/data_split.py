@@ -39,7 +39,7 @@ def make_splits(
         random_state=random_state,
     )
 
-    print(f"\nSplit sizes:")
+    print("\nSplit sizes:")
     print(f"  Train: {len(train):4d} ({len(train)/len(df)*100:.1f}%)")
     print(f"  Val:   {len(val):4d} ({len(val)/len(df)*100:.1f}%)")
     print(f"  Test:  {len(test):4d} ({len(test)/len(df)*100:.1f}%)")

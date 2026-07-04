@@ -61,7 +61,6 @@ def predict_single(
     Run inference on a single text.
     Returns dict with predicted label, confidence scores, and token count warning.
     """
-    from src.stage1_doctype.structural_features import extract_structural_features
 
     # Tokenize and chunk
     encoding = tokenizer(
@@ -258,9 +257,9 @@ def render_html_explanation(explanation: dict) -> str:
     max_val = max(abs(v) for v in shap_values) or 1.0
 
     html_parts = [
-        f"<div style='font-family: monospace; font-size: 14px; "
-        f"line-height: 2; padding: 16px; background: #f9f9f9; "
-        f"border-radius: 8px;'>",
+        "<div style='font-family: monospace; font-size: 14px; "
+        "line-height: 2; padding: 16px; background: #f9f9f9; "
+        "border-radius: 8px;'>",
         f"<p><strong>Prediction:</strong> {explanation['predicted_label']} "
         f"({explanation['confidence']:.1%} confidence)</p>",
         "<p><strong>Token importance overlay "
@@ -314,8 +313,7 @@ def export_explanation_to_mlflow(
 
     # Save JSON
     json_path = output_dir / f"stage{stage}_shap_explanation.json"
-    safe_explanation = {k: v for k, v in explanation.items()
-                        if k != "shap_values"}  # shap_values is a list, fine to keep
+    
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(explanation, f, indent=2)
 

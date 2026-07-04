@@ -68,12 +68,6 @@ def extract_entities(text: str, nlp_sci, nlp_bc5, medspacy_nlp) -> list[dict]:
     # Run medspaCy first to get ConText attributes on sentences
     med_doc = medspacy_nlp(text)
 
-    # Build a set of negated spans from medspaCy
-    # ConText works on entities — we'll cross-reference by character offsets
-    negated_spans = set()
-    uncertain_spans = set()
-    family_spans = set()
-
     # Run scispaCy
     sci_doc = nlp_sci(text)
     bc5_doc = nlp_bc5(text)
