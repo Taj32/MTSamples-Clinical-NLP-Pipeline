@@ -39,6 +39,7 @@ jobs:
           pip install transformers==5.12.1 tokenizers==0.22.2
           pip install "numpy==1.26.4" "scipy==1.10.1"
           pip install scikit-learn pandas loguru pytest ruff
+          pip install seaborn matplotlib
           pip install fastapi uvicorn httpx pydantic
           pip install mlflow huggingface-hub safetensors
           pip install shap --no-deps

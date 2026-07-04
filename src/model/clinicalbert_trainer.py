@@ -17,12 +17,10 @@ from sklearn.metrics import (
     classification_report, confusion_matrix
 )
 import matplotlib.pyplot as plt
-import seaborn as sns
 from loguru import logger
 
 from src.stage1_doctype.label_consolidation import get_class_weights
 from datetime import datetime
-
 from src.stage1_doctype.structural_features import extract_structural_features
 from src.stage1_doctype.structural_features import N_STRUCTURAL_FEATURES
 
@@ -309,6 +307,8 @@ def evaluate(model, loader, device, id2label) -> dict:
 
 
 def plot_confusion_matrix(cm, labels, path, title="Confusion Matrix"):
+    import seaborn as sns #local import only needed for visualization
+
     fig, ax = plt.subplots(figsize=(14, 12))
     sns.heatmap(cm, annot=True, fmt="d", cmap="Blues",
                 xticklabels=labels, yticklabels=labels, ax=ax)
