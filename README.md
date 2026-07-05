@@ -7,7 +7,7 @@ sdk: streamlit
 sdk_version: 1.58.0
 app_file: app.py
 python_version: "3.10"
-pinned: false
+pinned: true
 ---
 
 # MTSamples Clinical NLP Pipeline
@@ -19,10 +19,11 @@ pinned: false
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 **Live Demo:** https://huggingface.co/spaces/Hipps/clinical-nlp-pipeline
+**Demo Video:** [coming soon]
 
 A production-grade two-stage hierarchical clinical document classification system built on Bio_ClinicalBERT. Classifies medical transcription reports by document type and clinical specialty, with NER, ICD-10 mapping, and SHAP explainability.
 
-Built as Project 2 of the Healthcare AI Playbook — Summer 2026.
+Built as Project 2 of the Healthcare AI Portfolio — Summer 2026.
 
 ---
 
@@ -118,24 +119,27 @@ curl -X POST http://localhost:8000/predict/full \
 ---
 
 ## Project Structure
+
+```
 MTSamples-Clinical-NLP-Pipeline/
 ├── src/
-│   ├── preprocessing/          # medspaCy pipeline, abbreviation expansion
-│   ├── ner/                    # scispaCy NER, ICD-10 mapping
-│   ├── stage1_doctype/         # label consolidation, structural features
-│   ├── stage2_specialty/       # TF-IDF baseline
-│   ├── model/                  # ChunkPoolClinicalBERT, FocalLoss, trainer
-│   ├── explainability/         # SHAP explainer, HTML overlay
-│   └── api/                    # FastAPI endpoints, inference registry
-├── models/                     # Trained checkpoints (.pt files)
-├── data/processed/             # Cleaned MTSamples splits
-├── tests/                      # pytest test suite (19 tests)
-├── outputs/explanations/       # SHAP HTML overlays, JSON artifacts
-├── app.py                      # Streamlit dashboard (HF Spaces entry point)
-├── Dockerfile                  # Production Docker image
-├── docker-compose.yml          # API + MLflow services
-├── MODEL_CARD.md               # Full model documentation
-└── .github/workflows/ci.yml    # GitHub Actions CI
+│   ├── preprocessing/       # medspaCy pipeline, abbreviation expansion
+│   ├── ner/                 # scispaCy NER, ICD-10 mapping
+│   ├── stage1_doctype/      # label consolidation, structural features
+│   ├── stage2_specialty/    # TF-IDF baseline
+│   ├── model/               # ChunkPoolClinicalBERT, FocalLoss, trainer
+│   ├── explainability/      # SHAP explainer, HTML overlay
+│   └── api/                 # FastAPI endpoints, inference registry
+├── models/                  # Trained checkpoints (.pt files)
+├── data/processed/          # Cleaned MTSamples splits
+├── tests/                   # pytest test suite (19 tests)
+├── outputs/explanations/    # SHAP HTML overlays, JSON artifacts
+├── app.py                   # Streamlit dashboard (HF Spaces entry point)
+├── Dockerfile               # Production Docker image
+├── docker-compose.yml       # API + MLflow services
+├── MODEL_CARD.md            # Full model documentation
+└── .github/workflows/ci.yml # GitHub Actions CI
+```
 
 ---
 
@@ -165,20 +169,6 @@ MTSamples-Clinical-NLP-Pipeline/
 - **UMLS EntityLinker deferred** — ICD-10 mapping uses a curated ~70-condition lookup table rather than full UMLS.
 
 See [MODEL_CARD.md](MODEL_CARD.md) for full documentation.
-
----
-
-## Key Interview Talking Points
-
-**Why two-stage?** Stage 1 separates document format from clinical content — a cardiology procedure note and a cardiology specialty report share vocabulary but serve different purposes. Routing by document type first reduces the specialty classification search space.
-
-**Why ClinicalBERT over vanilla BERT?** Pre-trained on MIMIC-III clinical notes, so it understands clinical abbreviations, medication names, and diagnostic terminology that general BERT would treat as out-of-vocabulary.
-
-**Why chunk-and-pool?** 63% of MTSamples reports exceed 512 tokens. Rather than truncating, we split into overlapping 512-token chunks and mean-pool the [CLS] embeddings, preserving full document context.
-
-**Why FocalLoss for Stage 1?** Standard cross-entropy with class weights compensates for frequency imbalance but not for confidence imbalance. FocalLoss down-weights easy, confidently-correct predictions and focuses training on hard examples — directly addressing the model's tendency to over-predict `procedure_note`.
-
-**FDA SaMD relevance?** A deployed version would fall under FDA's Software as a Medical Device framework, likely requiring 510(k) or De Novo submission. The MODEL_CARD.md stratified performance analysis mirrors a regulatory evidence package.
 
 ---
 
