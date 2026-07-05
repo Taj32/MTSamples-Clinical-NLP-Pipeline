@@ -65,6 +65,16 @@ flowchart TD
 
 Strong per-class results: ENT/Ophthalmology (0.83), Psychiatry (0.77), Urology/Nephrology (0.77), Gastroenterology (0.75). Radiology remains the weakest class (0.30) due to vocabulary overlap with other specialties.
 
+
+## SHAP Explainability
+
+Token-level importance overlay (green = supports prediction, red = opposes):
+
+![SHAP overlay](assets/shap_overlay_screenshot.png)
+
+*SHAP explanations available in local GPU environment. See Known Limitations for deployment constraints.*
+
+
 ---
 
 ## Quick Start

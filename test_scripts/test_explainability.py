@@ -1,4 +1,8 @@
 # test_explainability.py
+
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent))  # adds project root to path
 import torch
 from src.explainability.shap_explainer import (
     load_model_from_checkpoint,
