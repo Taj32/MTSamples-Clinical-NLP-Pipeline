@@ -1,10 +1,11 @@
+$content = @'
 #!/bin/bash
 set -e
 
 echo "=== Clinical NLP Pipeline Startup ==="
 
 # Download models from HF Hub if not present
-python - <<'EOF'
+python - <<'PYEOF'
 import os
 from pathlib import Path
 from huggingface_hub import hf_hub_download
@@ -43,8 +44,20 @@ else:
     print(f"Stage 2 model already present: {STAGE2_PATH}")
 
 print("All models ready.")
-EOF
+PYEOF
 
 # Start the API
 echo "Starting FastAPI server..."
 exec python -m uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --workers 1
+'@
+
+# Write with Unix line endings (no BOM, LF only)
+[System.IO.File]::WriteAllText(
+    "$PWD\entrypoint.sh",
+    $content.Replace("`r`n", "`n").Replace("`r", "`n")
+)
+
+Write-Host "Written. Verifying line endings..."
+$bytes = [System.IO.File]::ReadAllBytes("$PWD\entrypoint.sh")
+$crCount = ($bytes | Where-Object { $_ -eq 13 }).Count
+Write-Host "Carriage return (CR) count: $crCount — should be 0"
