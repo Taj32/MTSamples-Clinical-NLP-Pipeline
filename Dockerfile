@@ -105,7 +105,6 @@ RUN pip install --no-cache-dir \
 # ── Application code ──────────────────────────────────────────────────────────
 COPY src/ ./src/
 COPY models/ ./models/
-COPY data/processed/ ./data/processed/
 
 RUN mkdir -p outputs/explanations results
 
