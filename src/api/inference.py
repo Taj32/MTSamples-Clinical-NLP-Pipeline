@@ -18,7 +18,7 @@ from src.ner.icd10_mapper import build_report_json
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 # Model checkpoint paths — update if filenames differ
-STAGE1_CHECKPOINT = "models/stage1_clinicalbert_BEST_20260630_124540.pt"
+STAGE1_CHECKPOINT = "models/stage1_clinicalbert_BEST_focal_test0.528.pt"
 STAGE2_CHECKPOINT = "models/stage2_clinicalbert_BEST_oldest.pt"
 
 ROUTING_THRESHOLD = 0.65
