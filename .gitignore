@@ -1,12 +1,40 @@
-data/
+# Python
+__pycache__/
+*.pyc
+*.pyd
+*.pyo
+.Python
+
+# Environments
 venv/
 nlp_env/
-outputs/
-mlruns/
-scratch.txt
-temp.txt
-mlflow.db
-__pycache__ 
+nlp_venv/
+.env
+
+# Data
+data/
+results/
+
+# Model checkpoints
 models/*.pt
 models/*.pt.bak
-results/
+models/.cache/
+
+# ML tracking
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Outputs
+outputs/
+
+# Dev artifacts
+scratch.txt
+temp.txt
+requirements.docker.txt
+requirements.windows.txt
+setup.sh
+
+# OS
+.DS_Store
+Thumbs.db
