@@ -1,16 +1,20 @@
-import torch
 import numpy as np
+import torch
+
 try:
     import shap
     SHAP_AVAILABLE = True
 except (ImportError, AttributeError):
     SHAP_AVAILABLE = False
     
-from transformers import AutoTokenizer
 from loguru import logger
-from src.model.clinicalbert_trainer import ChunkPoolClinicalBERT, collate_fn
-from src.stage1_doctype.structural_features import extract_structural_features, N_STRUCTURAL_FEATURES
+from transformers import AutoTokenizer
 
+from src.model.clinicalbert_trainer import ChunkPoolClinicalBERT, collate_fn
+from src.stage1_doctype.structural_features import (
+    N_STRUCTURAL_FEATURES,
+    extract_structural_features,
+)
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 MODEL_NAME = "emilyalsentzer/Bio_ClinicalBERT"
@@ -304,9 +308,10 @@ def export_explanation_to_mlflow(
     Export a sample SHAP explanation as MLflow artifacts.
     Saves: explanation JSON, HTML overlay, and top-tokens text summary.
     """
-    import mlflow
     import json
     from pathlib import Path
+
+    import mlflow
 
     output_dir = Path("outputs/explanations")
     output_dir.mkdir(parents=True, exist_ok=True)

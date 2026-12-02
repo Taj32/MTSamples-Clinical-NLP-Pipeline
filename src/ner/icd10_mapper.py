@@ -1,6 +1,7 @@
 import json
 import re
 from pathlib import Path
+
 from loguru import logger
 
 # Lightweight ICD-10 lookup table for common conditions found in MTSamples
@@ -193,7 +194,9 @@ def process_dataset(df, nlp_sci, nlp_bc5, medspacy_nlp,
     Saves one JSON object per line (JSONL format) for easy streaming.
     """
     from src.ner.entity_extractor import (
-        extract_entities, get_positive_entities, deduplicate_entities
+        deduplicate_entities,
+        extract_entities,
+        get_positive_entities,
     )
     from src.preprocessing.medspacy_pipeline import preprocess_report
 

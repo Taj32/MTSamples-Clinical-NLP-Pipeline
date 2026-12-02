@@ -1,19 +1,26 @@
 # src/api/inference.py
-import torch
 from functools import lru_cache
+
+import torch
 from loguru import logger
+
 from src.explainability.shap_explainer import (
+    get_shap_explanation,
     load_model_from_checkpoint,
     predict_single,
-    get_shap_explanation,
     render_html_explanation,
 )
-from src.preprocessing.medspacy_pipeline import build_medspacy_pipeline, preprocess_report
 from src.ner.entity_extractor import (
-    load_ner_models, extract_entities,
-    get_positive_entities, deduplicate_entities
+    deduplicate_entities,
+    extract_entities,
+    get_positive_entities,
+    load_ner_models,
 )
 from src.ner.icd10_mapper import build_report_json
+from src.preprocessing.medspacy_pipeline import (
+    build_medspacy_pipeline,
+    preprocess_report,
+)
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 

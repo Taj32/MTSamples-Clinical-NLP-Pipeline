@@ -1,11 +1,19 @@
 # src/api/main.py
 import time
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, field_validator
 from loguru import logger
-from src.api.inference import ROUTING_THRESHOLD, get_models, run_stage1, run_stage2, run_ner_pipeline
+from pydantic import BaseModel, field_validator
+
+from src.api.inference import (
+    ROUTING_THRESHOLD,
+    get_models,
+    run_ner_pipeline,
+    run_stage1,
+    run_stage2,
+)
 from src.explainability.shap_explainer import get_shap_explanation
 
 # ── Request / Response models ─────────────────────────────────────────────────

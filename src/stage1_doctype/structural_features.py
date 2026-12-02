@@ -1,4 +1,5 @@
 import re
+
 import numpy as np
 
 # Strong structural markers for each document type

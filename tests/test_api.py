@@ -3,10 +3,10 @@
 API endpoint tests using FastAPI's TestClient.
 These tests mock model loading so no checkpoints are needed in CI.
 """
-import pytest
-from unittest.mock import patch, MagicMock
-from fastapi.testclient import TestClient
+from unittest.mock import MagicMock, patch
 
+import pytest
+from fastapi.testclient import TestClient
 
 # Mock prediction results so tests don't need actual model checkpoints
 MOCK_S1_RESULT = {

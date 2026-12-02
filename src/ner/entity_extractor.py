@@ -1,10 +1,13 @@
-import spacy
 import pandas as pd
+import spacy
 from loguru import logger
+
 logger.disable("PyRuSH")
 
-from src.preprocessing.medspacy_pipeline import build_medspacy_pipeline, preprocess_report
-
+from src.preprocessing.medspacy_pipeline import (
+    build_medspacy_pipeline,
+    preprocess_report,
+)
 
 # Entity labels we care about from each model
 SCI_LABELS_OF_INTEREST = {"ENTITY"}  # en_core_sci_md uses generic ENTITY
