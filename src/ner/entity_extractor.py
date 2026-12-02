@@ -1,10 +1,13 @@
-import spacy
 import pandas as pd
+import spacy
 from loguru import logger
+
 logger.disable("PyRuSH")
 
-from src.preprocessing.medspacy_pipeline import build_medspacy_pipeline, preprocess_report
-
+from src.preprocessing.medspacy_pipeline import (
+    build_medspacy_pipeline,
+    preprocess_report,
+)
 
 # Entity labels we care about from each model
 SCI_LABELS_OF_INTEREST = {"ENTITY"}  # en_core_sci_md uses generic ENTITY
@@ -43,9 +46,7 @@ def is_valid_entity(ent_text: str, label: str = "") -> bool:
         return False
     
      # Drop single lowercase words from the broad sci model — usually noise
-    if label == "ENTITY" and len(text.split()) == 1 and text.islower():
-        return False
-    return True
+    return not (label == "ENTITY" and len(text.split()) == 1 and text.islower())
 
 
 def extract_entities(text: str, nlp_sci, nlp_bc5, medspacy_nlp) -> list[dict]:

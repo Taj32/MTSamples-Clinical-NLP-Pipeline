@@ -1,17 +1,20 @@
-import pandas as pd
-import numpy as np
-import mlflow
 import json
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import mlflow
+import numpy as np
+import pandas as pd
+import seaborn as sns
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
-    classification_report, confusion_matrix,
-    f1_score, accuracy_score
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
 )
 from sklearn.pipeline import Pipeline
-import matplotlib.pyplot as plt
-import seaborn as sns
-from pathlib import Path
 
 from src.stage1_doctype.label_consolidation import get_class_weights
 
@@ -29,7 +32,7 @@ def plot_confusion_matrix(
     output_path: str,
     title: str = "Confusion Matrix",
 ) -> None:
-    fig, ax = plt.subplots(figsize=(12, 10))
+    _fig, ax = plt.subplots(figsize=(12, 10))
     sns.heatmap(
         cm, annot=True, fmt="d", cmap="Blues",
         xticklabels=labels, yticklabels=labels, ax=ax

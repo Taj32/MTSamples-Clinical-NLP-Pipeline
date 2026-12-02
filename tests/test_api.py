@@ -3,10 +3,10 @@
 API endpoint tests using FastAPI's TestClient.
 These tests mock model loading so no checkpoints are needed in CI.
 """
-import pytest
-from unittest.mock import patch, MagicMock
-from fastapi.testclient import TestClient
+from unittest.mock import MagicMock, patch
 
+import pytest
+from fastapi.testclient import TestClient
 
 # Mock prediction results so tests don't need actual model checkpoints
 MOCK_S1_RESULT = {
@@ -128,3 +128,21 @@ def test_predict_full_valid(client):
     assert "entities" in data
     assert "icd10_codes" in data
     assert "stage1_label" in data
+
+
+def test_disable_shap_forces_include_shap_false(client, monkeypatch):
+    monkeypatch.setattr("src.api.main.DISABLE_SHAP", True)
+    text = "Patient presents with chest pain and shortness of breath. " * 3
+    with patch("src.api.main.get_models", return_value={}), \
+         patch("src.api.main.run_stage1", return_value=MOCK_S1_RESULT), \
+         patch("src.api.main.run_stage2", return_value=MOCK_S2_RESULT) as mock_s2:
+        response = client.post("/predict/specialty", json={"text": text, "include_shap": True})
+    assert response.status_code == 200
+    assert mock_s2.call_args.kwargs["include_shap"] is False
+    assert response.json()["shap_html"] is None
+
+
+def test_explain_returns_404_when_shap_disabled(client, monkeypatch):
+    monkeypatch.setattr("src.api.main.DISABLE_SHAP", True)
+    response = client.get("/explain/2", params={"text": "x" * 40})
+    assert response.status_code == 404

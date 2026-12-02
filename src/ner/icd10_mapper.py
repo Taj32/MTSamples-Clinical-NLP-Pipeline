@@ -1,6 +1,7 @@
 import json
 import re
 from pathlib import Path
+
 from loguru import logger
 
 # Lightweight ICD-10 lookup table for common conditions found in MTSamples
@@ -187,13 +188,15 @@ def build_report_json(
 
 def process_dataset(df, nlp_sci, nlp_bc5, medspacy_nlp,
                     output_path: str = "data/processed/ner_output.jsonl",
-                    n_samples: int = None) -> None:
+                    n_samples: int | None = None) -> None:
     """
     Run the full NER + ICD-10 pipeline over the dataset.
     Saves one JSON object per line (JSONL format) for easy streaming.
     """
     from src.ner.entity_extractor import (
-        extract_entities, get_positive_entities, deduplicate_entities
+        deduplicate_entities,
+        extract_entities,
+        get_positive_entities,
     )
     from src.preprocessing.medspacy_pipeline import preprocess_report
 
@@ -231,7 +234,7 @@ def process_dataset(df, nlp_sci, nlp_bc5, medspacy_nlp,
 
                 f.write(json.dumps(record) + "\n")
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 logger.warning(f"Failed on report {idx}: {e}")
                 continue
 

@@ -9,23 +9,23 @@ on:
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.10
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.12"
 
       - name: Cache pip dependencies
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+          key: ${{ runner.os }}-pip-312-${{ hashFiles('requirements.txt') }}
           restore-keys: |
-            ${{ runner.os }}-pip-
+            ${{ runner.os }}-pip-312-
 
       - name: Install core dependencies
         run: |
@@ -35,25 +35,27 @@ jobs:
           pip install medspacy --no-deps
           pip install pysbd medspacy-quickumls PyRuSH==1.0.13
           pip install "scispacy==0.5.4" --no-deps
-          pip install nmslib-metabrainz pysimstring
-          pip install transformers==5.12.1 tokenizers==0.22.2
-          pip install "numpy==1.26.4" "scipy==1.10.1"
-          pip install scikit-learn pandas loguru pytest ruff
-          pip install seaborn matplotlib
-          pip install fastapi uvicorn httpx pydantic
-          pip install mlflow huggingface-hub safetensors
-          pip install shap --no-deps
-          pip install "numpy==1.26.4" --force-reinstall
+          pip install nmslib-metabrainz pysimstring conllu jsonschema
+          # PyRuSH upgrades spaCy on Python 3.12, so re-pin the whole stack
+          pip install "spacy==3.7.5" "thinc==8.2.5" "blis==0.7.11" "confection==0.1.5" "weasel==0.4.3" "numpy==1.26.4"
+          pip install transformers==5.12.1 tokenizers==0.22.2 "huggingface-hub<2.0" safetensors scikit-learn "scipy==1.13.1" "pandas==2.3.3" "numpy==1.26.4"
+          pip install fastapi==0.138.0 uvicorn httpx python-multipart loguru pytest ruff==0.17.6
+          pip install mlflow matplotlib seaborn "numpy==1.26.4" "pandas==2.3.3" "scipy==1.13.1" "spacy==3.7.5" "thinc==8.2.5" "huggingface-hub<2.0"
 
       - name: Install scispaCy models
         run: |
           pip install https://s3-us-west-2.amazonaws.com/ai2-s2-scispacy/releases/v0.5.4/en_core_sci_md-0.5.4.tar.gz
           pip install https://s3-us-west-2.amazonaws.com/ai2-s2-scispacy/releases/v0.5.4/en_ner_bc5cdr_md-0.5.4.tar.gz
+          pip install "spacy==3.7.5" "thinc==8.2.5" "numpy==1.26.4" "pandas==2.3.3"
+
+      - name: Print key versions
+        run: |
+          python --version
+          python -c "import spacy, numpy, pandas, scipy, huggingface_hub, transformers, torch; print('spacy', spacy.__version__, '| numpy', numpy.__version__, '| pandas', pandas.__version__, '| scipy', scipy.__version__, '| hub', huggingface_hub.__version__, '| transformers', transformers.__version__, '| torch', torch.__version__)"
 
       - name: Lint with ruff
         run: |
-          ruff check src/ --ignore E501,E402,F401
-        continue-on-error: true   # don't fail CI on style warnings during dev
+          ruff check src/ tests/ --ignore F401
 
       - name: Run tests
         run: |

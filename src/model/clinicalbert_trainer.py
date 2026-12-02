@@ -1,30 +1,31 @@
-import torch
+import json
+from datetime import datetime
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
-import mlflow
-import json
-from pathlib import Path
+import torch
+from loguru import logger
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+)
 from torch import nn
-from torch.utils.data import Dataset, DataLoader
+from torch.optim import AdamW
+from torch.utils.data import DataLoader, Dataset
 from transformers import (
-    AutoTokenizer,
     AutoModel,
+    AutoTokenizer,
     get_linear_schedule_with_warmup,
 )
-from torch.optim import AdamW
-from sklearn.metrics import (
-    f1_score, accuracy_score,
-    classification_report, confusion_matrix
-)
-import matplotlib.pyplot as plt
-from loguru import logger
 
 from src.stage1_doctype.label_consolidation import get_class_weights
-from datetime import datetime
-from src.stage1_doctype.structural_features import extract_structural_features
-from src.stage1_doctype.structural_features import N_STRUCTURAL_FEATURES
-
-
+from src.stage1_doctype.structural_features import (
+    N_STRUCTURAL_FEATURES,
+    extract_structural_features,
+)
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 MODEL_NAME   = "emilyalsentzer/Bio_ClinicalBERT"
@@ -173,6 +174,7 @@ def collate_fn(batch):
 import torch
 import torch.nn.functional as F
 
+
 class FocalLoss(nn.Module):
     def __init__(self, alpha=None, gamma=2.0):
         super().__init__()
@@ -306,9 +308,10 @@ def evaluate(model, loader, device, id2label) -> dict:
 
 
 def plot_confusion_matrix(cm, labels, path, title="Confusion Matrix"):
-    import seaborn as sns #local import only needed for visualization
+    import matplotlib.pyplot as plt
+    import seaborn as sns  #local import only needed for visualization
 
-    fig, ax = plt.subplots(figsize=(14, 12))
+    _fig, ax = plt.subplots(figsize=(14, 12))
     sns.heatmap(cm, annot=True, fmt="d", cmap="Blues",
                 xticklabels=labels, yticklabels=labels, ax=ax)
     ax.set_xlabel("Predicted")
@@ -327,7 +330,7 @@ def train_clinicalbert(
     lr: float = 2e-5,
     warmup_ratio: float = 0.1,
     dropout: float = 0.1,
-    override_weights: dict = None,   # add this
+    override_weights: dict | None = None,   # add this
     use_focal_loss: bool = False,   # add this
     focal_gamma: float = 2.0,       # add this
 ):
@@ -421,6 +424,7 @@ def train_clinicalbert(
     )
 
     # ── MLflow ────────────────────────────────────────────────────────────
+    import mlflow
     mlflow.set_experiment(f"stage{stage}_clinicalbert")
     Path("outputs").mkdir(exist_ok=True)
     Path("models").mkdir(exist_ok=True)

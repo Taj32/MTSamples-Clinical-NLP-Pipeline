@@ -37,7 +37,8 @@ def test_clinicalbert_forward_pass_stage2():
 
 def test_structural_features_extractor():
     from src.stage1_doctype.structural_features import (
-        extract_structural_features, N_STRUCTURAL_FEATURES
+        N_STRUCTURAL_FEATURES,
+        extract_structural_features,
     )
     text = """PREOPERATIVE DIAGNOSIS: Appendicitis.
     PROCEDURE PERFORMED: Laparoscopic appendectomy.
@@ -49,8 +50,9 @@ def test_structural_features_extractor():
 
 
 def test_focal_loss():
-    from src.model.clinicalbert_trainer import FocalLoss
     import torch.nn.functional as F
+
+    from src.model.clinicalbert_trainer import FocalLoss
     criterion = FocalLoss(gamma=2.0)
     logits = torch.randn(4, 5)
     labels = torch.randint(0, 5, (4,))

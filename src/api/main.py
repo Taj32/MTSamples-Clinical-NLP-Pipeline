@@ -1,12 +1,24 @@
 # src/api/main.py
+import os
 import time
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, field_validator
 from loguru import logger
-from src.api.inference import ROUTING_THRESHOLD, get_models, run_stage1, run_stage2, run_ner_pipeline
+from pydantic import BaseModel, field_validator
+
+from src.api.inference import (
+    ROUTING_THRESHOLD,
+    get_models,
+    run_ner_pipeline,
+    run_stage1,
+    run_stage2,
+)
 from src.explainability.shap_explainer import get_shap_explanation
+
+# SHAP is turned off on the AWS Lambda deployment (DISABLE_SHAP=1).
+DISABLE_SHAP = os.environ.get("DISABLE_SHAP", "").strip().lower() in ("1", "true", "yes")
 
 # ── Request / Response models ─────────────────────────────────────────────────
 
@@ -129,7 +141,7 @@ def predict_doctype(request: ReportRequest):
         if "warning_message" not in result:
             result["warning_message"] = None
         return result
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         logger.error(f"/predict/doctype error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -155,12 +167,12 @@ def predict_specialty(request: ReportRequest):
         if routed:
             s2_result = run_stage2(
                 request.text, models,
-                include_shap=request.include_shap
+                include_shap=request.include_shap and not DISABLE_SHAP
             )
             s2_label   = s2_result["predicted_label"]
             s2_conf    = s2_result["confidence"]
             s2_scores  = s2_result["all_scores"]
-            if request.include_shap and "shap_explanation" in s2_result:
+            if request.include_shap and not DISABLE_SHAP and "shap_explanation" in s2_result:
                 top_tokens = s2_result["shap_explanation"]["top_tokens"]
                 shap_html  = s2_result["shap_html"]
 
@@ -178,7 +190,7 @@ def predict_specialty(request: ReportRequest):
             warning_message=s1_result.get("warning_message"),
             processing_time_ms=round((time.time() - t0) * 1000, 1),
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         logger.error(f"/predict/specialty error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -204,11 +216,11 @@ def predict_full(request: ReportRequest):
         if routed:
             s2_result = run_stage2(
                 request.text, models,
-                include_shap=request.include_shap
+                include_shap=request.include_shap and not DISABLE_SHAP
             )
             s2_label = s2_result["predicted_label"]
             s2_conf  = s2_result["confidence"]
-            if request.include_shap and "shap_explanation" in s2_result:
+            if request.include_shap and not DISABLE_SHAP and "shap_explanation" in s2_result:
                 top_tokens = s2_result["shap_explanation"]["top_tokens"]
                 shap_html  = s2_result["shap_html"]
 
@@ -229,7 +241,7 @@ def predict_full(request: ReportRequest):
             over_512_warning=s1_result["over_512_warning"],
             processing_time_ms=round((time.time() - t0) * 1000, 1),
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         logger.error(f"/predict/full error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -240,6 +252,8 @@ def explain_html(stage: int, text: str):
     GET endpoint that returns the SHAP HTML overlay directly in the browser.
     Useful for quick visual inspection during development.
     """
+    if DISABLE_SHAP:
+        raise HTTPException(status_code=404, detail="Explanations are disabled on this deployment.")
     if stage not in (1, 2):
         raise HTTPException(status_code=400, detail="Stage must be 1 or 2.")
     models = get_models()

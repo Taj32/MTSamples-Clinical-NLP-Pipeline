@@ -1,16 +1,20 @@
-import torch
 import numpy as np
+import torch
+
 try:
     import shap
     SHAP_AVAILABLE = True
 except (ImportError, AttributeError):
     SHAP_AVAILABLE = False
     
-from transformers import AutoTokenizer
 from loguru import logger
-from src.model.clinicalbert_trainer import ChunkPoolClinicalBERT, collate_fn
-from src.stage1_doctype.structural_features import extract_structural_features, N_STRUCTURAL_FEATURES
+from transformers import AutoTokenizer
 
+from src.model.clinicalbert_trainer import ChunkPoolClinicalBERT, collate_fn
+from src.stage1_doctype.structural_features import (
+    N_STRUCTURAL_FEATURES,
+    extract_structural_features,
+)
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 MODEL_NAME = "emilyalsentzer/Bio_ClinicalBERT"
@@ -223,8 +227,8 @@ def format_explanation_text(explanation: dict) -> str:
     Used for logging and the API response.
     """
     lines = [
-        f"Prediction: {explanation['predicted_label']} "
-        f"(confidence: {explanation['confidence']:.1%})",
+        (f"Prediction: {explanation['predicted_label']} "
+        f"(confidence: {explanation['confidence']:.1%})"),
         "",
         "Top tokens driving this prediction:",
     ]
@@ -235,8 +239,8 @@ def format_explanation_text(explanation: dict) -> str:
     if explanation["over_512_warning"]:
         lines += [
             "",
-            f"⚠ Note: report has {explanation['token_count']} tokens — "
-            f"SHAP explanation computed on first {200} tokens only."
+            (f"⚠ Note: report has {explanation['token_count']} tokens — "
+            f"SHAP explanation computed on first {200} tokens only.")
         ]
 
     return "\n".join(lines)
@@ -257,13 +261,13 @@ def render_html_explanation(explanation: dict) -> str:
     max_val = max(abs(v) for v in shap_values) or 1.0
 
     html_parts = [
-        "<div style='font-family: monospace; font-size: 14px; "
+        ("<div style='font-family: monospace; font-size: 14px; "
         "line-height: 2; padding: 16px; background: #f9f9f9; "
-        "border-radius: 8px;'>",
-        f"<p><strong>Prediction:</strong> {explanation['predicted_label']} "
-        f"({explanation['confidence']:.1%} confidence)</p>",
-        "<p><strong>Token importance overlay "
-        "(green = supports, red = opposes):</strong></p>",
+        "border-radius: 8px;'>"),
+        (f"<p><strong>Prediction:</strong> {explanation['predicted_label']} "
+        f"({explanation['confidence']:.1%} confidence)</p>"),
+        ("<p><strong>Token importance overlay "
+        "(green = supports, red = opposes):</strong></p>"),
         "<p style='line-height: 2.5;'>",
     ]
 
@@ -304,9 +308,10 @@ def export_explanation_to_mlflow(
     Export a sample SHAP explanation as MLflow artifacts.
     Saves: explanation JSON, HTML overlay, and top-tokens text summary.
     """
-    import mlflow
     import json
     from pathlib import Path
+
+    import mlflow
 
     output_dir = Path("outputs/explanations")
     output_dir.mkdir(parents=True, exist_ok=True)

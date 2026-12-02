@@ -1,5 +1,6 @@
-import pandas as pd
 from collections import Counter
+
+import pandas as pd
 
 # ── Stage 1 labels: document type ────────────────────────────────────────────
 # These are note FORMAT labels, not clinical specialties
