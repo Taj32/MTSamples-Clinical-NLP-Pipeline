@@ -39,7 +39,7 @@ jobs:
           # PyRuSH upgrades spaCy on Python 3.12, so re-pin the whole stack
           pip install "spacy==3.7.5" "thinc==8.2.5" "blis==0.7.11" "confection==0.1.5" "weasel==0.4.3" "numpy==1.26.4"
           pip install transformers==5.12.1 tokenizers==0.22.2 "huggingface-hub<2.0" safetensors scikit-learn "scipy==1.13.1" "pandas==2.3.3" "numpy==1.26.4"
-          pip install fastapi==0.138.0 uvicorn httpx python-multipart loguru pytest ruff
+          pip install fastapi==0.138.0 uvicorn httpx python-multipart loguru pytest ruff==0.17.6
           pip install mlflow matplotlib seaborn "numpy==1.26.4" "pandas==2.3.3" "scipy==1.13.1" "spacy==3.7.5" "thinc==8.2.5" "huggingface-hub<2.0"
 
       - name: Install scispaCy models
@@ -55,8 +55,7 @@ jobs:
 
       - name: Lint with ruff
         run: |
-          ruff check src/ --ignore E501,E402,F401
-        continue-on-error: true   # made a real gate in Task 2.3
+          ruff check src/ tests/ --ignore F401
 
       - name: Run tests
         run: |
