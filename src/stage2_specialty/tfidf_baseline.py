@@ -32,7 +32,7 @@ def plot_confusion_matrix(
     output_path: str,
     title: str = "Confusion Matrix",
 ) -> None:
-    fig, ax = plt.subplots(figsize=(12, 10))
+    _fig, ax = plt.subplots(figsize=(12, 10))
     sns.heatmap(
         cm, annot=True, fmt="d", cmap="Blues",
         xticklabels=labels, yticklabels=labels, ax=ax

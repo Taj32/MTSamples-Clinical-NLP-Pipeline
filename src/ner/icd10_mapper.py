@@ -188,7 +188,7 @@ def build_report_json(
 
 def process_dataset(df, nlp_sci, nlp_bc5, medspacy_nlp,
                     output_path: str = "data/processed/ner_output.jsonl",
-                    n_samples: int = None) -> None:
+                    n_samples: int | None = None) -> None:
     """
     Run the full NER + ICD-10 pipeline over the dataset.
     Saves one JSON object per line (JSONL format) for easy streaming.
@@ -234,7 +234,7 @@ def process_dataset(df, nlp_sci, nlp_bc5, medspacy_nlp,
 
                 f.write(json.dumps(record) + "\n")
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 logger.warning(f"Failed on report {idx}: {e}")
                 continue
 

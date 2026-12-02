@@ -312,7 +312,7 @@ def evaluate(model, loader, device, id2label) -> dict:
 def plot_confusion_matrix(cm, labels, path, title="Confusion Matrix"):
     import seaborn as sns  #local import only needed for visualization
 
-    fig, ax = plt.subplots(figsize=(14, 12))
+    _fig, ax = plt.subplots(figsize=(14, 12))
     sns.heatmap(cm, annot=True, fmt="d", cmap="Blues",
                 xticklabels=labels, yticklabels=labels, ax=ax)
     ax.set_xlabel("Predicted")
@@ -331,7 +331,7 @@ def train_clinicalbert(
     lr: float = 2e-5,
     warmup_ratio: float = 0.1,
     dropout: float = 0.1,
-    override_weights: dict = None,   # add this
+    override_weights: dict | None = None,   # add this
     use_focal_loss: bool = False,   # add this
     focal_gamma: float = 2.0,       # add this
 ):

@@ -137,7 +137,7 @@ def predict_doctype(request: ReportRequest):
         if "warning_message" not in result:
             result["warning_message"] = None
         return result
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         logger.error(f"/predict/doctype error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -186,7 +186,7 @@ def predict_specialty(request: ReportRequest):
             warning_message=s1_result.get("warning_message"),
             processing_time_ms=round((time.time() - t0) * 1000, 1),
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         logger.error(f"/predict/specialty error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -237,7 +237,7 @@ def predict_full(request: ReportRequest):
             over_512_warning=s1_result["over_512_warning"],
             processing_time_ms=round((time.time() - t0) * 1000, 1),
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         logger.error(f"/predict/full error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 

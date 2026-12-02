@@ -46,9 +46,7 @@ def is_valid_entity(ent_text: str, label: str = "") -> bool:
         return False
     
      # Drop single lowercase words from the broad sci model — usually noise
-    if label == "ENTITY" and len(text.split()) == 1 and text.islower():
-        return False
-    return True
+    return not (label == "ENTITY" and len(text.split()) == 1 and text.islower())
 
 
 def extract_entities(text: str, nlp_sci, nlp_bc5, medspacy_nlp) -> list[dict]:

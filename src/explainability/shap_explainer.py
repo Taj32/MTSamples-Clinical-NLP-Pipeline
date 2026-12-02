@@ -227,8 +227,8 @@ def format_explanation_text(explanation: dict) -> str:
     Used for logging and the API response.
     """
     lines = [
-        f"Prediction: {explanation['predicted_label']} "
-        f"(confidence: {explanation['confidence']:.1%})",
+        (f"Prediction: {explanation['predicted_label']} "
+        f"(confidence: {explanation['confidence']:.1%})"),
         "",
         "Top tokens driving this prediction:",
     ]
@@ -239,8 +239,8 @@ def format_explanation_text(explanation: dict) -> str:
     if explanation["over_512_warning"]:
         lines += [
             "",
-            f"⚠ Note: report has {explanation['token_count']} tokens — "
-            f"SHAP explanation computed on first {200} tokens only."
+            (f"⚠ Note: report has {explanation['token_count']} tokens — "
+            f"SHAP explanation computed on first {200} tokens only.")
         ]
 
     return "\n".join(lines)
@@ -261,13 +261,13 @@ def render_html_explanation(explanation: dict) -> str:
     max_val = max(abs(v) for v in shap_values) or 1.0
 
     html_parts = [
-        "<div style='font-family: monospace; font-size: 14px; "
+        ("<div style='font-family: monospace; font-size: 14px; "
         "line-height: 2; padding: 16px; background: #f9f9f9; "
-        "border-radius: 8px;'>",
-        f"<p><strong>Prediction:</strong> {explanation['predicted_label']} "
-        f"({explanation['confidence']:.1%} confidence)</p>",
-        "<p><strong>Token importance overlay "
-        "(green = supports, red = opposes):</strong></p>",
+        "border-radius: 8px;'>"),
+        (f"<p><strong>Prediction:</strong> {explanation['predicted_label']} "
+        f"({explanation['confidence']:.1%} confidence)</p>"),
+        ("<p><strong>Token importance overlay "
+        "(green = supports, red = opposes):</strong></p>"),
         "<p style='line-height: 2.5;'>",
     ]
 
