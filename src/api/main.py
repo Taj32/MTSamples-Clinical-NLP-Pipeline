@@ -1,4 +1,5 @@
 # src/api/main.py
+import os
 import time
 from contextlib import asynccontextmanager
 
@@ -15,6 +16,9 @@ from src.api.inference import (
     run_stage2,
 )
 from src.explainability.shap_explainer import get_shap_explanation
+
+# SHAP is turned off on the AWS Lambda deployment (DISABLE_SHAP=1).
+DISABLE_SHAP = os.environ.get("DISABLE_SHAP", "").strip().lower() in ("1", "true", "yes")
 
 # ── Request / Response models ─────────────────────────────────────────────────
 
@@ -163,12 +167,12 @@ def predict_specialty(request: ReportRequest):
         if routed:
             s2_result = run_stage2(
                 request.text, models,
-                include_shap=request.include_shap
+                include_shap=request.include_shap and not DISABLE_SHAP
             )
             s2_label   = s2_result["predicted_label"]
             s2_conf    = s2_result["confidence"]
             s2_scores  = s2_result["all_scores"]
-            if request.include_shap and "shap_explanation" in s2_result:
+            if request.include_shap and not DISABLE_SHAP and "shap_explanation" in s2_result:
                 top_tokens = s2_result["shap_explanation"]["top_tokens"]
                 shap_html  = s2_result["shap_html"]
 
@@ -212,11 +216,11 @@ def predict_full(request: ReportRequest):
         if routed:
             s2_result = run_stage2(
                 request.text, models,
-                include_shap=request.include_shap
+                include_shap=request.include_shap and not DISABLE_SHAP
             )
             s2_label = s2_result["predicted_label"]
             s2_conf  = s2_result["confidence"]
-            if request.include_shap and "shap_explanation" in s2_result:
+            if request.include_shap and not DISABLE_SHAP and "shap_explanation" in s2_result:
                 top_tokens = s2_result["shap_explanation"]["top_tokens"]
                 shap_html  = s2_result["shap_html"]
 
@@ -248,6 +252,8 @@ def explain_html(stage: int, text: str):
     GET endpoint that returns the SHAP HTML overlay directly in the browser.
     Useful for quick visual inspection during development.
     """
+    if DISABLE_SHAP:
+        raise HTTPException(status_code=404, detail="Explanations are disabled on this deployment.")
     if stage not in (1, 2):
         raise HTTPException(status_code=400, detail="Stage must be 1 or 2.")
     models = get_models()

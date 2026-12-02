@@ -22,3 +22,10 @@ check_checkpoints.py
 label_test.py
 tfidf_test.py
 icd10_mapper_test.py
+.venv/
+models/
+docs/
+tests/
+.github/
+*.pt
+infra/env.local.json

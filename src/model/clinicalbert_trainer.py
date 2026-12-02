@@ -2,8 +2,6 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-import matplotlib.pyplot as plt
-import mlflow
 import numpy as np
 import pandas as pd
 import torch
@@ -310,6 +308,7 @@ def evaluate(model, loader, device, id2label) -> dict:
 
 
 def plot_confusion_matrix(cm, labels, path, title="Confusion Matrix"):
+    import matplotlib.pyplot as plt
     import seaborn as sns  #local import only needed for visualization
 
     _fig, ax = plt.subplots(figsize=(14, 12))
@@ -425,6 +424,7 @@ def train_clinicalbert(
     )
 
     # ── MLflow ────────────────────────────────────────────────────────────
+    import mlflow
     mlflow.set_experiment(f"stage{stage}_clinicalbert")
     Path("outputs").mkdir(exist_ok=True)
     Path("models").mkdir(exist_ok=True)

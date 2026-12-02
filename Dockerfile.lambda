@@ -1,0 +1,45 @@
+FROM python:3.12-slim
+
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.0.0 /lambda-adapter /opt/extensions/lambda-adapter
+
+ENV AWS_LWA_PORT=8000 \
+    AWS_LWA_READINESS_CHECK_PATH=/health \
+    HF_HOME=/opt/hf \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+# libgomp1: OpenMP runtime some scientific wheels expect (small)
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+RUN pip install "numpy==1.26.4" setuptools packaging
+
+RUN pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+
+# PyRuSH upgrades spaCy on Python 3.12, so the stack is re-pinned afterwards.
+RUN pip install "spacy==3.7.5" \
+ && pip install medspacy --no-deps \
+ && pip install pysbd medspacy-quickumls "PyRuSH==1.0.13" \
+ && pip install "scispacy==0.5.4" --no-deps \
+ && pip install nmslib-metabrainz pysimstring conllu jsonschema \
+ && pip install "spacy==3.7.5" "thinc==8.2.5" "blis==0.7.11" "confection==0.1.5" "weasel==0.4.3" "numpy==1.26.4"
+
+RUN pip install transformers==5.12.1 tokenizers==0.22.2 "huggingface-hub<2.0" safetensors scikit-learn "scipy==1.13.1" "pandas==2.3.3" "numpy==1.26.4" \
+ && pip install fastapi==0.138.0 uvicorn loguru python-multipart
+
+RUN pip install https://s3-us-west-2.amazonaws.com/ai2-s2-scispacy/releases/v0.5.4/en_core_sci_md-0.5.4.tar.gz \
+                https://s3-us-west-2.amazonaws.com/ai2-s2-scispacy/releases/v0.5.4/en_ner_bc5cdr_md-0.5.4.tar.gz \
+ && pip install "spacy==3.7.5" "thinc==8.2.5" "numpy==1.26.4" "pandas==2.3.3"
+
+RUN python -c "import spacy, numpy, pandas, scipy, huggingface_hub; assert spacy.__version__ == '3.7.5', spacy.__version__; assert numpy.__version__.startswith('1.26'), numpy.__version__; assert pandas.__version__ == '2.3.3', pandas.__version__; assert huggingface_hub.__version__.startswith('1.'), huggingface_hub.__version__; print('pins ok')"
+
+COPY scripts/bake_models.py ./scripts/bake_models.py
+RUN python scripts/bake_models.py
+
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 DISABLE_SHAP=1
+
+COPY src/ ./src/
+
+CMD ["python", "-m", "uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
